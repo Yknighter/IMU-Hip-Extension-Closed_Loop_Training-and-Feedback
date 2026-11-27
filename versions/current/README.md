@@ -2,7 +2,7 @@
 
 SageMotion Hub App version: `1_19_81vibrant`; build: **901810**.
 
-**Change summary:** V19.81 separates the command-only `feedback_min` node from the three streamed posture sensors and switches to the `feedback_vibration_on/off` API. The hip-angle closed-loop and adaptive target logic remain unchanged. See the [V19.8 → V19.81 change log](CHANGELOG.md) for the full comparison.
+**Change summary:** V19.81 separates the command-only `feedback_min` node from the three streamed posture sensors and switches to the `feedback_vibration_on` API. The hip-angle closed-loop and adaptive target logic remain unchanged. See the [V19.8 → V19.81 change log](CHANGELOG.md) for the full comparison.
 
 ## Project logic / 项目逻辑
 
@@ -16,7 +16,7 @@ Read the bilingual explanation and logic maps: [English](../../docs/project-logi
 
 ## Hub setup
 
-Assign `right_thigh`, `left_thigh`, and `pelvis` to the **sensors** list. Assign `feedback_min` to the separate **feedback** list. Do not bind the physical feedback node as a sensor as well. The Hub SDK must provide `feedback_vibration_on()` and `feedback_vibration_off()`.
+Assign `right_thigh`, `left_thigh`, and `pelvis` to the **sensors** list. Assign `feedback_min` to the separate **feedback** list. Do not bind the physical feedback node as a sensor as well. The Hub SDK must provide `feedback_vibration_on()` with a duration.
 
 ## What changed from V19.8
 
@@ -25,7 +25,7 @@ Assign `right_thigh`, `left_thigh`, and `pelvis` to the **sensors** list. Assign
 | App version / build | `1_19_8vibrant` / `901800` | `1_19_81vibrant` / `901810` |
 | Streamed nodes | Three posture IMUs plus `vibration_monitor` | Three posture IMUs only |
 | Feedback list | Empty | `feedback_min` |
-| Vibration API | `sensor_vibration_on/off()` | `feedback_vibration_on/off()` |
+| Vibration API | `sensor_vibration_on/off()` | `feedback_vibration_on()` |
 
 The feedback node receives vibration commands only; it is not streamed as a sensor. Command timestamps, duration, strength, state, and error counters describe App requests. They do not measure or confirm the motor's physical response. Feedback-node acceleration, RMS, and command/measured pairing are unavailable; the retained measurement fields are invalid placeholders (`vibration_monitor_valid=0`, quality `6`).
 

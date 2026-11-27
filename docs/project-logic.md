@@ -87,7 +87,7 @@ An episode is an algorithmic extension event, not independently verified ground-
 
 ## 6. Recording, viewer and command semantics
 
-[core.py](../versions/current/App_Source/core.py) records angles, targets, calibration/assessment states, episode outcomes, reward events, validity flags and command diagnostics. Vibration uses `feedback_vibration_on/off()`.
+[core.py](../versions/current/App_Source/core.py) records angles, targets, calibration/assessment states, episode outcomes, reward events, validity flags and command diagnostics. Vibration uses `feedback_vibration_on()`.
 
 V19.81 explicitly disables feedback-node sensor monitoring. Its commands and counters do not confirm physical motor response, duration or amplitude. Retained acceleration/RMS measurement fields are unavailable placeholders. The loop closes through measured hip motion and commanded feedback, not measured motor response.
 

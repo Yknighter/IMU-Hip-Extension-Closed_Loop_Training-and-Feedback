@@ -23,7 +23,6 @@ def validate_vibration_strength(value):
 
 @dataclass
 class RewardDecision:
-    stop: bool = False
     pulse_kind: int = PULSE_NONE
     duration: float = 0.0
     strength: int = 0
@@ -59,7 +58,7 @@ class RewardFeedbackController:
         return max(0, int(math.ceil(float(seconds) * self.datarate - 1e-9)))
 
     def reset(self):
-        """Cancel active feedback; retain session counters."""
+        """Reset reward tracking and retain session counters."""
         self.armed = False
         self.in_cycle = False
         self.cycle_qualified = False
@@ -85,12 +84,11 @@ class RewardFeedbackController:
         decision = RewardDecision()
         if (not math.isfinite(float(extension)) or not math.isfinite(float(target))
                 or target <= 0 or (self.last_sample is not None and sample <= self.last_sample)):
-            decision.stop = True
             self.reset()
             return decision
         self.last_sample = sample
         if self.active_until is not None and sample >= self.active_until:
-            decision.stop = True
+            # The node ends a timed pulse itself. Only clear the cycle state here.
             self.active_kind = PULSE_NONE
             self.active_until = None
         if extension <= 0.0:

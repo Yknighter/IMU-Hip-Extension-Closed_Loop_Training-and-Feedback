@@ -6,7 +6,7 @@
 
 - 以 V19.8 为基础，保留髋关节后伸角度闭环、奖励短震触发、周期重新触发门控，以及训练目标的自适应更新。
 - 三颗姿态 IMU 通过 sensors 持续采集：right_thigh、left_thigh、pelvis。
-- 原 feedback_min 节点单独配置在 feedback 中。震动启停改用 feedback_vibration_on() 和 feedback_vibration_off()，不再将该节点作为第四颗传感器读取。
+- feedback_min 节点单独配置在 feedback 中。应用通过 `feedback_vibration_on(..., duration=...)` 发送脉冲，由节点在指定时长后自动停振。中断训练或退出应用时，已发出的脉冲也会按该时长结束。
 - 保留振动命令的请求时间、时长、强度和错误计数。分离配置后不再采集执行器的加速度/RMS，因此这些记录不能证明电机实际启动或停止，也不提供振动实测配对结果。
 - vibration_monitor_valid 固定为 0、vibration_monitor_quality 为 6，表示本版本未从 feedback 节点采集振动信号。
 
@@ -15,7 +15,7 @@
 1. 停止旧 Hub App，导入 IMU_Hip_Extension_Feedback_v1_19_81vibrant.zip。
 2. 在 sensors 中连接 right_thigh、left_thigh、pelvis 三颗姿态 IMU。
 3. 在 feedback 中连接原 feedback_min 执行器节点。不要把同一 MAC 同时配成 sensor 和 feedback；不需要新增硬件。
-4. 启用反馈并设置训练腿、目标和保存位置。Hub SDK 必须支持 feedback_vibration_on/off。
+4. 启用反馈并设置训练腿、目标和保存位置。Hub SDK 必须支持带 duration 参数的 feedback_vibration_on()。
 5. 核对 App 版本 1_19_81vibrant 和描述中的 build 901810。
 
 ## 闭环训练逻辑

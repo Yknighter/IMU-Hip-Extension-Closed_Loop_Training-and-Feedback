@@ -23,7 +23,7 @@ SageMotion Hub 当前正式版为 **V19.81 App**，配套只读 Windows 实时�
 
 - App 版本和 build 更新为 `1_19_81vibrant` / **901810**。
 - 推流传感器调整为 `right_thigh`、`left_thigh`、`pelvis` 三颗；`feedback_min` 单独放在 **feedback** 列表。
-- 震动启停 API 改为 `feedback_vibration_on/off()`。
+- 震动启停 API 改为 `feedback_vibration_on()`。
 - feedback 节点只接收命令，不再作为传感器推流；命令记录不等同于电机实测。
 - V19.8 的髋角闭环奖励触发和自适应目标更新逻辑保留。
 - [V19.8 → V19.81 完整修改说明](versions/current/CHANGELOG.md)。

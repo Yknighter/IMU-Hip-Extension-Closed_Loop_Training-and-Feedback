@@ -23,14 +23,14 @@ Three posture IMUs → stable standing calibration → relative hip angles → i
 
 - App version/build changed to `1_19_81vibrant` / **901810**.
 - The streamed sensor list is now `right_thigh`, `left_thigh`, and `pelvis`; `feedback_min` is assigned separately under **feedback**.
-- Vibration commands now use `feedback_vibration_on/off()`.
+- Vibration commands now use `feedback_vibration_on()`.
 - The feedback node receives commands only. Its accelerometer is not streamed, so command records are not physical vibration measurements.
 - Hip-angle closed-loop reward triggering and adaptive target updates are retained from V19.8.
 - [Full V19.8 → V19.81 change log](versions/current/CHANGELOG.md).
 
 ## Setup
 
-Import the App ZIP into the Hub. Assign the three posture IMUs under **sensors** and `feedback_min` under **feedback**. Do not assign one physical node to both lists. The Hub SDK must support `feedback_vibration_on()` and `feedback_vibration_off()`.
+Import the App ZIP into the Hub. Assign the three posture IMUs under **sensors** and `feedback_min` under **feedback**. Do not assign one physical node to both lists. The Hub SDK must support `feedback_vibration_on()` with a duration.
 
 Extract the viewer ZIP on the Windows computer and run `start_v19_81_viewer.cmd`. The viewer reads App telemetry and Hub status over WebSocket; it does not connect directly to IMUs or `feedback_min`, and it does not send vibration commands.
 

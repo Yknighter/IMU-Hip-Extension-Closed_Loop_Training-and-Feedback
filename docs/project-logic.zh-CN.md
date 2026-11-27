@@ -87,7 +87,7 @@ Hub 根据校准站姿计算相对髋角，评估后伸能力，并对每次达�
 
 ## 6. 记录、查看器与震动命令的含义
 
-[core.py](../versions/current/App_Source/core.py) 记录角度、目标、校准及评估状态、动作结果、奖励事件、有效性标记和命令诊断。震动使用 `feedback_vibration_on/off()`。
+[core.py](../versions/current/App_Source/core.py) 记录角度、目标、校准及评估状态、动作结果、奖励事件、有效性标记和命令诊断。震动使用 `feedback_vibration_on()`。
 
 V19.81 明确关闭反馈节点的传感器监测。命令及计数不证明电机真实响应、持续时间或振幅；保留的加速度/RMS 实测字段为不可用占位值。闭环由髋角测量和反馈命令构成，尚未包含对电机实际响应的测量确认。
 

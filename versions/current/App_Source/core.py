@@ -397,7 +397,6 @@ class Core(BaseApp):
             window_ms=float(self.config.get("vibration_rms_window_ms", 50)),
             tolerance_sec=float(self.config.get("vibration_match_tolerance_sec", 0.15)),
         )
-        self.vibration_output_requested = None
         self.NodeNum_feedback_front = (
             self.info["feedback"].index("feedback_front")
             if "feedback_front" in self.info["feedback"]
@@ -516,8 +515,6 @@ class Core(BaseApp):
         self.vibration_frequency_hz_state = 0.0
         self.vibration_recent_window_sec = 60.0
         self.vibration_event_iters = deque()
-        self.active_min_feedback_until_iter = None
-        self.active_front_feedback_until_iter = None
         self.last_min_feedback_iter = -self.cooldown_iters
         self.last_max_feedback_iter = -self.cooldown_iters
         self.reward_controller = RewardFeedbackController(
@@ -566,9 +563,8 @@ class Core(BaseApp):
         sensors_count = self.get_sensors_count()
         feedback_count = self.get_feedback_count()
         err_msg = ""
-        if not all(callable(getattr(self.my_sage, name, None)) for name in
-                   ("feedback_vibration_on", "feedback_vibration_off")):
-            err_msg += "App requires the modern feedback_vibration_on/off API. "
+        if not callable(getattr(self.my_sage, "feedback_vibration_on", None)):
+            err_msg += "App requires the timed feedback_vibration_on API. "
         if sensors_count < len(self.info["sensors"]):
             err_msg += "App requires {} sensors but only {} are connected".format(
                 len(self.info["sensors"]), sensors_count
@@ -597,6 +593,7 @@ class Core(BaseApp):
     ###########################################################
     def run_in_loop(self):
         self.vibration_measurement.begin_frame()
+        self.vibration_measurement.expire_timed_command(time.monotonic())
         self.vibration_measurement.disable_sensor_monitoring()
         try:
             data = self.my_sage.get_next_data()
@@ -693,7 +690,7 @@ class Core(BaseApp):
         )
         self.process_training_commands()
 
-        # Give haptic feedback (turn feedback nodes on/off)
+        # Give timed haptic feedback
         if get_bool(self.config, "feedback_enabled", True) and self.hip_calibrated:
             self.give_feedback()
         else:
@@ -893,19 +890,6 @@ class Core(BaseApp):
     #############################################################
     # MANAGE FEEDBACK FOR APP
     #############################################################
-    def stop_feedback(self, feedbackNode=None, force=False):
-        if self.vibration_output_requested is False and not force:
-            return
-        node = self.NodeNum_feedback_min if feedbackNode is None else feedbackNode
-        started = time.monotonic()
-        try:
-            self.my_sage.feedback_vibration_off(node)
-        except Exception:
-            self.vibration_measurement.command_error()
-            raise
-        self.vibration_measurement.command_off(started, time.monotonic())
-        self.vibration_output_requested = False
-
     def trigger_vibration(self, feedbackNode, duration, strength):
         duration = min(float(duration), MAX_REWARD_PULSE_DURATION_SEC)
         strength = validate_vibration_strength(strength)
@@ -919,7 +903,6 @@ class Core(BaseApp):
             self.vibration_measurement.command_error()
             raise
         self.vibration_measurement.command_on(started, time.monotonic(), duration, strength)
-        self.vibration_output_requested = True
         self.record_vibration_event(duration, strength)
 
     def record_vibration_event(self, duration, strength):
@@ -975,7 +958,7 @@ class Core(BaseApp):
         if not self.training_command_socket:
             return
         # Keep control processing bounded so a busy UDP socket cannot starve
-        # motor-off timers and sensor processing.
+        # sensor processing.
         for _ in range(16):
             try:
                 packet, _addr = self.training_command_socket.recvfrom(2048)
@@ -1302,7 +1285,6 @@ class Core(BaseApp):
         self.posterior_feedback_state = FEEDBACK_OFF
         self.front_feedback_state = FEEDBACK_OFF
         self.max_feedback_state = FEEDBACK_OFF
-        self.toggle_all_feedback_off()
         return True
 
 
@@ -1395,7 +1377,6 @@ class Core(BaseApp):
         return self.threshold_met_state
 
     def reset_feedback_outputs(self):
-        self.toggle_all_feedback_off()
         self.min_feedback_state = FEEDBACK_OFF
         self.max_feedback_state = FEEDBACK_OFF
         self.posterior_feedback_state = FEEDBACK_OFF
@@ -1404,8 +1385,6 @@ class Core(BaseApp):
         self.feedback_interval_ms = float(self.vibration_controller.min_interval_ms)
         self.terminal_goal_met_state = FEEDBACK_OFF
         self.threshold_met_state = FEEDBACK_OFF
-        self.active_min_feedback_until_iter = None
-        self.active_front_feedback_until_iter = None
         self.vibration_controller.reset()
         self.deficit_feedback_strategy.reset()
         self.previous_feedback_raw_hip_ext = None
@@ -1416,23 +1395,6 @@ class Core(BaseApp):
         self.deficit_feedback_success_latched_state = FEEDBACK_OFF
         self.deficit_feedback_target_dwell_state = FEEDBACK_OFF
         self.deficit_feedback_reset_dwell_state = FEEDBACK_OFF
-
-    def update_min_feedback_off_timer(self):
-        if self.active_min_feedback_until_iter is None:
-            return
-        if self.iteration >= self.active_min_feedback_until_iter:
-            self.stop_feedback(self.NodeNum_feedback_min)
-            self.active_min_feedback_until_iter = None
-            self.posterior_feedback_state = FEEDBACK_OFF
-
-    def update_front_feedback_off_timer(self):
-        if self.active_front_feedback_until_iter is None:
-            return
-        if self.iteration >= self.active_front_feedback_until_iter:
-            if self.NodeNum_feedback_front is not None:
-                self.stop_feedback(self.NodeNum_feedback_front)
-            self.active_front_feedback_until_iter = None
-            self.front_feedback_state = FEEDBACK_OFF
 
     def _forward_level1_due(self):
         if self.last_forward_level1_feedback_iter is None:
@@ -1488,8 +1450,6 @@ class Core(BaseApp):
         decision = self.reward_controller.update(
             self.get_training_extension_metric(), self.min_threshold,
             self.iteration)
-        if decision.stop:
-            self.stop_feedback(self.NodeNum_feedback_min)
         if decision.pulse_kind:
             self.trigger_vibration(self.NodeNum_feedback_min,
                                    decision.duration, decision.strength)
@@ -1538,9 +1498,6 @@ class Core(BaseApp):
 
 
 
-    def toggle_all_feedback_off(self):
-        self.stop_feedback(self.NodeNum_feedback_min)
-
     #############################################################
     # UPON STOPPING THE APP
     # If you have anything that needs to happen after the app stops,
@@ -1566,9 +1523,6 @@ class Core(BaseApp):
 
     def block_reward_feedback(self, reason, reset_tracker=True):
         self.reward_controller.reset()
-        self.toggle_all_feedback_off()
-        self.active_min_feedback_until_iter = None
-        self.active_front_feedback_until_iter = None
         self.min_feedback_state = self.posterior_feedback_state = 0
         self.front_feedback_state = self.max_feedback_state = 0
         self.reward_qualified_event = self.reward_sent_event = self.reward_suppressed_event = 0
@@ -1613,7 +1567,6 @@ class Core(BaseApp):
 
     def on_stop_event(self, stop_time):
         try:
-            self.stop_feedback(force=True)
             self.block_reward_feedback(68)
         finally:
             for name in ("training_command_socket", "debug_orientation_socket"):

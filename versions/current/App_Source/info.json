@@ -1,6 +1,6 @@
 {
     "app_name":  "IMU Hip Extension Feedback V19.81vibrant",
-    "app_description":  "V19.81vibrant build 901810: three streamed IMU sensors and one separate feedback node using feedback_vibration_on/off. Retains V19.8 closed-loop hip-extension reward and adaptive target updates; the feedback node is not streamed as a sensor.",
+    "app_description":  "V19.81vibrant build 901810 uses three streamed IMU sensors and one separate feedback node. Each hip-extension reward uses a timed feedback_vibration_on command. Training targets update adaptively.",
     "app_id":  "901",
     "app_version":  "1_19_81vibrant",
     "version_id":  "901810",

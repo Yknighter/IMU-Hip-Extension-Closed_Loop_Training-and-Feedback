@@ -207,16 +207,11 @@ class VibrationMeasurement:
                  vibration_command_return_time_sec=float(returned) - self.origin)
         self.recent_commands.append([start, end])
 
-    def command_off(self, now, returned):
+    def expire_timed_command(self, now):
         v = self.values
-        stop = float(now) - self.origin
-        if v["vibration_command_state"] and self.recent_commands:
-            self.recent_commands[-1][1] = min(self.recent_commands[-1][1], stop)
-            v["vibration_command_expected_end_sec"] = self.recent_commands[-1][1]
-        v["vibration_command_off_count"] += 1
-        v.update(vibration_command_state=0, vibration_command_off_event=1,
-                 vibration_command_off_time_sec=stop,
-                 vibration_command_return_time_sec=float(returned) - self.origin)
+        if (v["vibration_command_state"]
+                and now - self.origin >= v["vibration_command_expected_end_sec"]):
+            v["vibration_command_state"] = 0
 
     def command_error(self):
         self.values["vibration_command_error_count"] += 1
