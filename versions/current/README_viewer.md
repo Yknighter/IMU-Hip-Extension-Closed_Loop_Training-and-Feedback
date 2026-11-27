@@ -1,6 +1,6 @@
 # V19.81 实时查看器
 
-配套 SageMotion Hub App：`1_19_81vibrant`，build `901810`。
+兼容 SageMotion Hub App V19.81（build 901810）和 V19.82（build 901820）。两个版本都使用本查看器和同一启动器。
 
 本查看器参考 V19.9 查看器的角度图、目标线、震动命令标记和连接状态界面，并按 V19.81 的指标字段进行了适配。它只通过 Hub WebSocket 读取 App 指标，不直接连接 IMU 或 `feedback_min`，也不会发送震动命令。
 

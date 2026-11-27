@@ -1,6 +1,6 @@
 """Record vibration command timing and optional sensor measurement metrics.
 
-V19.81 uses a separate feedback node, so its monitor stream is intentionally
+V19.82 uses a separate feedback node, so its monitor stream is intentionally
 disabled while command timing remains available.
 """
 from collections import deque
@@ -130,7 +130,7 @@ class VibrationMeasurement:
         self._invalidate(5)
 
     def disable_sensor_monitoring(self):
-        """Record that V19.81 does not stream the separate feedback node."""
+        """Record that V19.82 does not stream the separate feedback node."""
         self.values.update(vibration_monitor_valid=0,
                            vibration_monitor_quality=6,
                            vibration_measured_state=-1,

@@ -1,3 +1,7 @@
+# V19.82 · 2026-11-27
+
+Hub App `1_19_82vibrant`, build `901820`. Each reward uses the duration on the ON command. Interruption and shutdown let an active pulse finish on the node. V19.82 uses the V19.81 viewer and launcher.
+
 # V19.81 release notes
 
 Compared with the previous V19.8 package, V19.81 changes the feedback-node configuration and command API. The hip-extension training loop remains in place.

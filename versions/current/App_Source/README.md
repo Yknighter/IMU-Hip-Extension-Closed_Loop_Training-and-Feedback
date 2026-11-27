@@ -1,6 +1,6 @@
-﻿# IMU Hip Extension Feedback V19.81vibrant
+﻿# IMU Hip Extension Feedback V19.82vibrant
 
-更新日期：2026-11-12。SageMotion App 版本：1_19_81vibrant，build 901810。
+更新日期：2026-11-27。SageMotion App 版本：1_19_82vibrant，build 901820。
 
 ## 本版改动
 
@@ -12,11 +12,11 @@
 
 ## 导入与连接
 
-1. 停止旧 Hub App，导入 IMU_Hip_Extension_Feedback_v1_19_81vibrant.zip。
+1. 停止旧 Hub App，导入 IMU_Hip_Extension_Feedback_v1_19_82vibrant.zip。
 2. 在 sensors 中连接 right_thigh、left_thigh、pelvis 三颗姿态 IMU。
 3. 在 feedback 中连接原 feedback_min 执行器节点。不要把同一 MAC 同时配成 sensor 和 feedback；不需要新增硬件。
 4. 启用反馈并设置训练腿、目标和保存位置。Hub SDK 必须支持带 duration 参数的 feedback_vibration_on()。
-5. 核对 App 版本 1_19_81vibrant 和描述中的 build 901810。
+5. 核对 App 版本 1_19_82vibrant 和描述中的 build 901820。
 
 ## 闭环训练逻辑
 
@@ -26,4 +26,4 @@
 
 ## 记录说明
 
-命令事件表示程序调用反馈 API 的时刻，不等于设备确认或电机实测。由于 feedback 节点不在 sensors 流中，V19.81 不输出有效的振动加速度、RMS、传感器时间或命令/实测配对结果。旧测量字段保留为无效占位以兼容记录结构，请以 vibration_monitor_valid 和 vibration_monitor_quality 判别。
+命令事件表示程序调用反馈 API 的时刻，不等于设备确认或电机实测。由于 feedback 节点不在 sensors 流中，V19.82 不输出有效的振动加速度、RMS、传感器时间或命令/实测配对结果。旧测量字段保留为无效占位以兼容记录结构，请以 vibration_monitor_valid 和 vibration_monitor_quality 判别。

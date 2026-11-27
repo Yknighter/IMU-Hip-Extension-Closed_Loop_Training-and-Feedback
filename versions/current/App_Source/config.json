@@ -79,7 +79,7 @@
     "right_forward_threshold":  -1,
     "trend_window_ms":  500,
     "save_mode":  "csv",
-    "trial_name":  "IMU_Hip_Extension_Feedback_v1_19_81vibrant_1",
+    "trial_name":  "IMU_Hip_Extension_Feedback_v1_19_82vibrant_1",
     "whichLeg":  "Right Leg",
     "which_leg":  "Right Leg",
     "deficit_feedback_enabled":  false,

@@ -3,9 +3,9 @@
 **Developed by:** [Yknighter](https://github.com/Yknighter) and [Wai-Hang Kwong](https://github.com/PKwong86)  
 **Affiliation:** Department of Rehabilitation Sciences, The Hong Kong Polytechnic University / Gait Analysis Laboratory
 
-SageMotion Hub 当前正式版为 **V19.81 App**，配套只读 Windows 实时查看器。
+SageMotion Hub 当前正式版为 **V19.82 App**，配套只读 Windows 实时查看器。
 
-**下载：**[Hub App ZIP](versions/current/IMU_Hip_Extension_Feedback_v1_19_81vibrant.zip) · [Windows 查看器 ZIP](versions/current/Fast_IMU_Training_Viewer_v19_81.zip)
+**下载：**[Hub App ZIP](versions/current/IMU_Hip_Extension_Feedback_v1_19_82vibrant.zip) · [Windows 查看器 ZIP](versions/current/Fast_IMU_Training_Viewer_v19_81.zip)
 
 [English](README.md) | **简体中文**
 
@@ -19,14 +19,11 @@ SageMotion Hub 当前正式版为 **V19.81 App**，配套只读 Windows 实时�
 
 [查看完整尺寸流程图](docs/assets/project-overview.zh.svg)
 
-## V19.81 修改内容
+## V19.82 修改内容
 
-- App 版本和 build 更新为 `1_19_81vibrant` / **901810**。
-- 推流传感器调整为 `right_thigh`、`left_thigh`、`pelvis` 三颗；`feedback_min` 单独放在 **feedback** 列表。
-- 震动启停 API 改为 `feedback_vibration_on()`。
-- feedback 节点只接收命令，不再作为传感器推流；命令记录不等同于电机实测。
-- V19.8 的髋角闭环奖励触发和自适应目标更新逻辑保留。
-- [V19.8 → V19.81 完整修改说明](versions/current/CHANGELOG.md)。
+- App 版本和 build 更新为 `1_19_82vibrant` / **901820**。
+- 节点按 ON 指令中的时长结束每次奖励振动。训练中断或退出时，当前脉冲也会按设定时长结束。继续使用 V19.81 查看器和启动器即可。
+- [版本记录](versions/current/CHANGELOG.md)。
 
 ## 配置与启动
 
@@ -34,7 +31,7 @@ SageMotion Hub 当前正式版为 **V19.81 App**，配套只读 Windows 实时�
 
 在 Windows 电脑上解压查看器 ZIP，运行 `start_v19_81_viewer.cmd`。查看器只通过 WebSocket 读取 App 指标和 Hub 状态，不直接连接 IMU 或 `feedback_min`，也不发送震动命令。
 
-命令事件表示 App 发出了震动请求，不代表已确认电机实际响应。V19.81 不采集 feedback 节点的加速度或 RMS。
+命令事件表示 App 发出了震动请求，不代表已确认电机实际响应。V19.82 不采集 feedback 节点的加速度或 RMS。
 
 ## 查看器环境
 
@@ -42,12 +39,12 @@ SageMotion Hub 当前正式版为 **V19.81 App**，配套只读 Windows 实时�
 
 ## 源码与版本历史
 
-- [当前 V19.81 安装包、源码和说明](versions/current/)。
+- [当前 V19.82 安装包、源码和说明](versions/current/)。
 - [旧版 V19.7 安装包](versions/v19.7/)。
 - [V19.9v 实验候选版](probably-solve/v19.9v/)，仍需实机验证。
 - 当前文件统一放在稳定的 `versions/current/` 路径；先前 V19.8 文件可从 Git 历史查看。
 
-本次发布未声称完成 V19.81 离线测试或实机验证。[仓库许可证](LICENSE.md)
+本次发布未声称完成 V19.82 离线测试或实机验证。[仓库许可证](LICENSE.md)
 
 ## 贡献者（Contributors）
 
